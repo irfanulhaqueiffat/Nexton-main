@@ -7,12 +7,14 @@ import Recommendation from "../components/Recommendation";
 import Slider from "react-slick";
 import axios from "axios";
 import ProductCard from "../components/Common/ProductCard";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 
 const ProductDetails = () => {
+  window.scrollTo(0, 0);
   const [slidesToShow, setSlidesToShow] = useState(3);
   const [spro, setSPro] = useState("");
   const [thumbnail, setThembnail] = useState("");
+  // console.log(spro)
 
   const paramData = useParams();
   // console.log(paramData)
@@ -24,7 +26,7 @@ const ProductDetails = () => {
         setSPro(res.data), setThembnail(res.data.images?.[0]);
       })
       .catch((err) => console.log(err));
-  }, []);
+  }, [paramData]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -60,48 +62,83 @@ const ProductDetails = () => {
       .get("https://dummyjson.com/products")
       .then((res) => {
         setAllProduces(res.data.products);
-        // console.log(res);
       })
       .catch((err) => {
         console.log(err);
       });
   }, []);
 
+  let catagoryProduct = allProductes.filter(
+    (item) => item?.category == spro?.category
+  );
+
+  const navigate = useNavigate();
+
+  const handleDetails = (id) => {
+    navigate(`/productdetails/${id}`);
+    window.scrollTo(0, 0);
+  };
+
   return (
     <>
       <section id="productdetails" className="pt-10 pb-13">
         <div className="container">
           <div className="product-row flex justify-between flex-wrap px-3 lg:px-0">
-            {/* ------------Product image part----- */}
-            <div className="product-images flex gap-6 pb-13 border-b border-b-border flex-wrap ">
-              <div className="flex lg:flex-col gap-2 lg:gap-4 order-2 lg:order-0">
-                {spro.images?.map((item, index) => (
+            {spro ? (
+              //  ------------Product image part-----
+              <div className="product-images flex gap-6 pb-13 border-b border-b-border flex-wrap">
+                <div className="flex lg:flex-col gap-2 lg:gap-4 order-2 lg:order-0">
+                  {spro.images?.map((item, index) => (
+                    <button
+                      onClick={() => setThembnail(item)}
+                      key={index}
+                      className="w-[70px] lg:w-[140px] h-[78px] lg:h-[157px] rounded-2xl overflow-hidden bg-gray-200"
+                    >
+                      <img src={item} alt="" />
+                    </button>
+                  ))}
+                </div>
+                <div className="image w-[312px] lg:w-[640px] h-[330px] lg:h-[678px] bg-gray-200 rounded-2xl">
+                  <img src={thumbnail} alt="thumbnailImage" />
+                </div>
+              </div>
+            ) : (
+              //  ------------Product image skeliton---
+
+              <div className="bg-white product-images flex gap-6 pb-13 border-b border-b-border flex-wrap">
+                <div className="flex lg:flex-col gap-2 lg:gap-4 order-2 lg:order-0">
                   <button
-                    onClick={() => setThembnail(item)}
-                    key={index}
-                    className="w-[70px] lg:w-[140px] h-[78px] lg:h-[157px] rounded-2xl overflow-hidden bg-gray-200"
-                  >
-                    <img src={item} alt="" />
-                  </button>
-                ))}
+                    className="w-[70px] lg:w-[140px] h-[78px] lg:h-[157px] rounded-2xl overflow-hidden bg-gray-200 animate-pulse"
+                    aria-label="Loading image thumbnail"
+                  ></button>
+                  <button
+                    className="w-[70px] lg:w-[140px] h-[78px] lg:h-[157px] rounded-2xl overflow-hidden bg-gray-200 animate-pulse"
+                    aria-label="Loading image thumbnail"
+                  ></button>
+                  <button
+                    className="w-[70px] lg:w-[140px] h-[78px] lg:h-[157px] rounded-2xl overflow-hidden bg-gray-200 animate-pulse"
+                    aria-label="Loading image thumbnail"
+                  ></button>
+                </div>
+                <div
+                  className="image w-[312px] lg:w-[640px] h-[330px] lg:h-[678px] bg-gray-200 rounded-2xl animate-pulse"
+                  aria-label="Loading main image"
+                ></div>
               </div>
-              <div className="image w-[312px] lg:w-[640px] h-[330px] lg:h-[678px] bg-gray-200 rounded-2xl">
-                <img src={thumbnail} alt="thumbnailImage" />
-              </div>
-            </div>
+            )}
 
             {/* ------------Product options part----- */}
             <div className="product-opt w-[312px] lg:w-[460px] p-2 lg:p-8 lg:border border-[#E5E7EB] rounded-2xl h-fit">
               <h2 className="text-2xl text-primary font-semibold font-popppind lg:hidden">
-                Black Automatic Watch
+                {spro.title}
               </h2>
               <div className="flex justify-between items-start flex-wrap mt-3">
                 <div className="flex items-center gap-1 order-2 lg:order-0 w-[300px]">
                   <FaStar className="text-[#FBBF24]" />
                   <p className="text-[12px] lg:text-base text-secoundary font-semibold font-popppind">
-                    4.9{" "}
+                    {spro.rating}{" "}
                     <span className="hidden lg:inline-block">
-                      . 142 reviews{" "}
+                      . {} reviews{" "}
                     </span>{" "}
                     <span className="lg:hidden">(98)</span>
                   </p>
@@ -109,10 +146,13 @@ const ProductDetails = () => {
 
                 <div className="price lg:text-end order-1 lg:order-0 mb-6 lg:mb-0">
                   <h2 className="text-[20px] lg:text-2xl text-primary font-semibold font-popppind">
-                    $169.99
+                    $
+                    {Math.round(
+                      spro.price - (spro.price * spro.discountPercentage) / 100
+                    )}
                   </h2>
                   <h3 className="text-[12px] lg:text-sm text-secoundary font-medium font-popppind line-through">
-                    $199.99
+                    ${spro.price}
                   </h3>
                 </div>
               </div>
@@ -199,16 +239,13 @@ const ProductDetails = () => {
           <div className="mt-[108px] flex flex-col gap-15 px-3 lg:px-0">
             <div>
               <h2 className="text-4xl text-primary font-semibold font-popppind hidden lg:block">
-                Black Automatic Watch
+                {spro.title}
               </h2>
               <h2 className="text-[20px] lg:text-4xl text-primary font-semibold font-popppind lg:hidden">
                 About this product
               </h2>
               <p className="text-sm lg:text-base text-secoundary font-normal font-popppind max-w-[735px] mt-1">
-                The St. Louis Meramec Canoe Company was founded by Alfred
-                Wickett in 1922. Wickett had previously worked for the Old Town
-                Canoe Co from 1900 to 1914. Manufacturing of the classic wooden
-                canoes in Valley Park, Missouri ceased in 1978.
+                {spro.description}
               </p>
             </div>
 
@@ -287,7 +324,7 @@ const ProductDetails = () => {
 
             <div className="reco mb-[96px] px-3 lg:px-0">
               <Slider className="pt-10" {...settings}>
-                {allProductes.slice(0, 9).map((item) => (
+                {catagoryProduct.map((item) => (
                   <div>
                     <ProductCard
                       key={item.id}
@@ -298,6 +335,7 @@ const ProductDetails = () => {
                       rating={item.rating}
                       stock={item.stock}
                       image={item.thumbnail}
+                      detailsClick={() => handleDetails(item.id)}
                     />
                   </div>
                 ))}

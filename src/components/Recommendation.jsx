@@ -57,19 +57,9 @@ const Recommendation = () => {
 
 
   const handleDetails =(id)=>{
-    // console.log(id)
     navigate(`/productdetails/${id}`)
 
   };
-
-
-
-
-
-
-
-
-
 
 
 
