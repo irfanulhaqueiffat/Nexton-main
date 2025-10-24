@@ -29,7 +29,10 @@ const Navbar = () => {
 
             <div className="icons flex items-center gap-6">
               <button className="cursor-pointer">
-                <RiUserLine className="text-2xl text-secoundary" />
+
+                <Link to={"/login"}>
+                 <RiUserLine className="text-2xl text-secoundary" /></Link>
+               
               </button>
               <button
                 onClick={() => setShowCart(true)}
